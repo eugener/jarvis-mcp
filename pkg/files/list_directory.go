@@ -2,7 +2,6 @@ package files
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -19,9 +18,9 @@ func GetListDirectory() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 	), listDirectoryHandler
 }
 func listDirectoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	dirPath, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("directory path is required")
+	dirPath, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
 	entries, err := listDirectory(dirPath)

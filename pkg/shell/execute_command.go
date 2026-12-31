@@ -2,7 +2,6 @@ package shell
 
 import (
 	"context"
-	"errors"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -26,15 +25,12 @@ func GetExecuteCommand() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 // It takes the command string from the request parameters, runs it via the shell, and handles
 // optional working directory configuration. The function captures both stdout and stderr output.
 func executeCommandHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	cmd, ok := request.Params.Arguments["command"].(string)
-	if !ok {
-		return nil, errors.New("command must be a string")
+	cmd, err := request.RequireString("command")
+	if err != nil {
+		return nil, err
 	}
 
-	workDir := ""
-	if workDirVal, ok := request.Params.Arguments["working directory"].(string); ok {
-		workDir = workDirVal
-	}
+	workDir := request.GetString("working directory", "")
 
 	result, err := executeCommand(cmd, workDir)
 	if err != nil {

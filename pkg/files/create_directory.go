@@ -2,7 +2,6 @@ package files
 
 import (
 	"context"
-	"errors"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -19,12 +18,12 @@ func GetCreateDirectory() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 }
 
 func createDirectoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	dirPath, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("directory path is required")
+	dirPath, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
-	err := createDirectory(dirPath)
+	err = createDirectory(dirPath)
 	if err != nil {
 		return nil, err
 	}
