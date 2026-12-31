@@ -3,7 +3,6 @@ package files
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -21,9 +20,9 @@ func GetFileInfo() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 }
 
 func getFileInfoHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	filePath, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("file path is required")
+	filePath, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
 	info, err := getFileInfo(filePath)

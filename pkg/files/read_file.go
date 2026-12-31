@@ -2,7 +2,6 @@ package files
 
 import (
 	"context"
-	"errors"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -21,9 +20,9 @@ func GetReadFile() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 
 func readFileHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 
-	fileName, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("file path is required")
+	fileName, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
 	content, err := readFile(fileName)

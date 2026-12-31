@@ -22,7 +22,7 @@ JARVIS MCP implements the Model Context Protocol (MCP) architecture to provide a
 
 ### Prerequisites
 
-- Go 1.24.1 or higher
+- Go 1.26.0 or higher
 - Git (for cloning the repository)
 
 ### Building from Source

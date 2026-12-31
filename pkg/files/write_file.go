@@ -2,7 +2,6 @@ package files
 
 import (
 	"context"
-	"errors"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -24,14 +23,14 @@ func GetWriteFile() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 
 func writeFileHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 
-	fileName, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("file path is required")
+	fileName, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
-	content, ok := request.Params.Arguments["content"].(string)
-	if !ok {
-		return nil, errors.New("file content is required")
+	content, err := request.RequireString("content")
+	if err != nil {
+		return nil, err
 	}
 
 	if err := writeFile(fileName, content); err != nil {

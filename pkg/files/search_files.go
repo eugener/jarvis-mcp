@@ -2,7 +2,6 @@ package files
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -24,14 +23,14 @@ func GetSearchFiles() (tool mcp.Tool, handler server.ToolHandlerFunc) {
 }
 
 func searchFilesHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	dirPath, ok := request.Params.Arguments["path"].(string)
-	if !ok {
-		return nil, errors.New("search path is required")
+	dirPath, err := request.RequireString("path")
+	if err != nil {
+		return nil, err
 	}
 
-	pattern, ok := request.Params.Arguments["pattern"].(string)
-	if !ok {
-		return nil, errors.New("search pattern is required")
+	pattern, err := request.RequireString("pattern")
+	if err != nil {
+		return nil, err
 	}
 
 	files, err := searchFiles(dirPath, pattern)
